@@ -3,7 +3,6 @@
 namespace Wind\Base;
 
 use DI\ContainerBuilder;
-use DI\Definition\Exception\InvalidDefinition;
 use Wind\Base\Event\SystemError;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Revolt\EventLoop;
@@ -141,7 +140,8 @@ class Application
             try {
                 $eventDispatcher = $this->container->get(EventDispatcherInterface::class);
                 $eventDispatcher->dispatch(new SystemError($error));
-            } catch (InvalidDefinition $e) {
+            } catch (\Throwable $e) {
+                echo fmtException($e, config('max_stack_trace'));
             }
         };
 

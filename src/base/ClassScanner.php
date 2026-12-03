@@ -77,17 +77,17 @@ class ClassScanner
 
     private function scanRecursive($namespace, $path)
     {
-        foreach (glob($path.DIRECTORY_SEPARATOR.'*') as $path) {
-            $filename = basename($path);
-
+        foreach (scandir($path) as $filename) {
             if (!preg_match(self::VALID_PSR_NAME, $filename)) {
                 continue;
             }
 
+            // phar 内部路径恒为 /，且本地路径在 Windows 下也接受 /
+            $filePath = $path.'/'.$filename;
             $class = $namespace.'\\'.pathinfo($filename, PATHINFO_FILENAME);
 
-            if (is_dir($path)) {
-                yield from $this->scanRecursive($class, $path);
+            if (is_dir($filePath)) {
+                yield from $this->scanRecursive($class, $filePath);
             } else {
                 if (!class_exists($class)) {
                     continue;
